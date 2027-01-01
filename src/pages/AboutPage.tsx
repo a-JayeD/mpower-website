@@ -6,6 +6,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { useSettings } from '@/hooks/useSettings';
 import { listPracticePhotos } from '@/services/gallery';
 import { RichText } from '@/utils/text';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 export default function AboutPage() {
@@ -34,16 +35,16 @@ export default function AboutPage() {
                 <RichText text={about.text} lang={about.lang} className="prose-body mt-4 max-w-prose text-[17.5px]" />
               </section>
             )}
-            <div className="grid gap-10 sm:grid-cols-2">
+            <Reveal className="grid gap-5 sm:grid-cols-2">
               {blocks.map((b) => (
-                <section key={b.title} className="border-t-2 border-trace/50 pt-4">
+                <section key={b.title} className="card p-6">
                   <h2 className="text-[1.3rem] font-semibold">{b.title}</h2>
                   <p className="mt-2 text-ink-soft">{b.body}</p>
                 </section>
               ))}
-            </div>
+            </Reveal>
           </div>
-          <aside className="space-y-3 self-start rounded-lg border border-line bg-white p-5 lg:sticky lg:top-24">
+          <aside className="space-y-3 self-start rounded-xl border border-line bg-white p-5 shadow-card lg:sticky lg:top-24">
             <Link to="/courses" className="btn btn-dark w-full">{t.hero.ctaCourses}</Link>
             <Link to="/instructors" className="btn btn-outline w-full">{t.instructors.all}</Link>
             <Link to="/contact" className="btn btn-outline w-full">{t.nav.cta}</Link>
@@ -56,20 +57,20 @@ export default function AboutPage() {
               <h2 id="about-photos" className="text-[1.6rem] font-semibold">{t.about.photos}</h2>
               <Link to="/gallery" className="link">{t.practice.link}</Link>
             </div>
-            <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <Reveal as="ul" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
               {photos.data.map((p) => {
                 const cap = pickL(p, 'caption');
                 return (
                   <li key={p.id}>
                     <figure>
-                      <img src={mediaUrl(p.thumb_path) ?? ''} alt={cap.text || pickL(p.album, 'title').text} loading="lazy" decoding="async"
-                        className="aspect-[4/3] w-full rounded-md object-cover" />
+                      <div className="group overflow-hidden rounded-xl bg-board/10 shadow-card"><img src={mediaUrl(p.thumb_path) ?? ''} alt={cap.text || pickL(p.album, 'title').text} loading="lazy" decoding="async"
+                        className="zoom aspect-[4/3] w-full object-cover" /></div>
                       {cap.text && <figcaption className="mt-1.5 text-[14px] text-ink-muted" lang={cap.lang}>{cap.text}</figcaption>}
                     </figure>
                   </li>
                 );
               })}
-            </ul>
+            </Reveal>
           </section>
         )}
       </div>

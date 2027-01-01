@@ -5,7 +5,9 @@ import { useSettings } from '@/hooks/useSettings';
 import { useDialog } from '@/hooks/useDialog';
 import { telHref, whatsappHref } from '@/utils/contact';
 import { cn } from '@/utils/cn';
+import { Reveal } from '@/components/ui/Reveal';
 import { Icon } from '@/components/ui/Icon';
+import { ScrollProgress } from './ScrollProgress';
 import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { navItems } from './navItems';
@@ -44,7 +46,7 @@ export function Navbar() {
         </div>
       </div>
 
-      <header className="on-dark sticky top-0 z-40 border-b border-white/10 bg-board/95 text-white backdrop-blur supports-[backdrop-filter]:bg-board/85">
+      <header className="on-dark sticky top-0 z-40 border-b border-white/10 bg-board/95 text-white backdrop-blur">
         <div className="container-x flex min-h-[68px] items-center gap-4">
           <Brand />
           <nav aria-label={t.nav.main} className="ml-auto hidden xl:block">
@@ -54,7 +56,8 @@ export function Navbar() {
                   <NavLink to={i.to} end={i.end}
                     className={({ isActive }) => cn(
                       'relative flex min-h-[48px] items-center whitespace-nowrap px-2 text-[15px] transition-colors',
-                      isActive ? 'text-white after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:rounded after:bg-trace' : 'text-white/75 hover:text-white',
+                      'after:absolute after:inset-x-2 after:bottom-2 after:h-0.5 after:origin-left after:rounded after:bg-trace after:transition-transform after:duration-300',
+                      isActive ? 'text-white after:scale-x-100' : 'text-white/75 after:scale-x-0 hover:text-white hover:after:scale-x-100',
                     )}>
                     {i.label}
                   </NavLink>
@@ -71,6 +74,7 @@ export function Navbar() {
             </button>
           </div>
         </div>
+        <ScrollProgress />
       </header>
 
       <MobileMenu open={open} onClose={close} />
@@ -87,9 +91,9 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 xl:hidden">
-      <div className="absolute inset-0 bg-board/60" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fadein bg-board/60" onClick={onClose} aria-hidden />
       <div ref={ref} id="mobile-menu" role="dialog" aria-modal="true" aria-label={t.nav.menu}
-        className="on-dark tech-grid absolute inset-y-0 right-0 flex w-full max-w-sm animate-fadein flex-col overflow-y-auto bg-board text-white shadow-lift">
+        className="on-dark tech-grid absolute inset-y-0 right-0 flex w-full max-w-sm animate-slidein flex-col overflow-y-auto bg-board text-white shadow-lift">
         <div className="flex min-h-[68px] items-center justify-between border-b border-white/10 px-5">
           <span className="font-display text-[17px] font-semibold">{t.nav.menu}</span>
           <button type="button" onClick={onClose} data-autofocus
@@ -98,7 +102,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           </button>
         </div>
         <nav aria-label={t.nav.main} className="px-3 py-3">
-          <ul>
+          <Reveal as="ul">
             {navItems(t).map((i) => (
               <li key={i.to}>
                 <NavLink to={i.to} end={i.end}
@@ -111,7 +115,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 </NavLink>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </nav>
         <div className="mt-auto space-y-4 border-t border-white/10 p-5">
           <LanguageSwitcher />

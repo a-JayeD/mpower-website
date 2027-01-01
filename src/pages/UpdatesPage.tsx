@@ -5,6 +5,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { listUpdates } from '@/services/updates';
 import type { NewsUpdate, UpdateType } from '@/types/content';
 import { cn } from '@/utils/cn';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { CardsSkeleton, EmptyBlock, ErrorBlock } from '@/components/ui/Feedback';
 import { UpdateCard } from '@/components/UpdateCard';
@@ -43,7 +44,7 @@ export default function UpdatesPage() {
           : rows.length === 0 ? <EmptyBlock>{type ? t.updates.emptyType : t.updates.empty}</EmptyBlock>
           : (
             <>
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((u) => <UpdateCard key={u.id} update={u} headingLevel={2} />)}</div>
+              <Reveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{rows.map((u) => <UpdateCard key={u.id} update={u} headingLevel={2} />)}</Reveal>
               {rows.length < total && (
                 <div className="mt-10 text-center">
                   <button type="button" className="btn btn-outline" disabled={q.loading} onClick={() => setPage((p) => p + 1)}>

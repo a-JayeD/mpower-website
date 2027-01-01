@@ -11,7 +11,8 @@ export function SuccessStoryCard({ story, full }: { story: SuccessStory; full?: 
   const course = story.course ? pickL(story.course, 'course_name') : null;
   const photo = mediaUrl(story.photo_path);
   return (
-    <figure className="flex h-full flex-col rounded-lg border border-line bg-white p-6">
+    <figure className="card flex h-full flex-col p-6">
+      <svg aria-hidden viewBox="0 0 32 24" className="mb-4 h-6 w-8 shrink-0 text-trace/50" fill="currentColor"><path d="M0 24V13C0 5 4 1 12 0v5c-4 1-6 3-6 7h6v12zM18 24V13c0-8 4-12 12-13v5c-4 1-6 3-6 7h6v12z" /></svg>
       {text.text && (
         <blockquote className={cn('flex-1 text-[16.5px] text-ink-soft', !full && 'line-clamp-6', 'whitespace-pre-line')} lang={text.lang}>
           {text.text}

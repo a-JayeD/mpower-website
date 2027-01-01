@@ -5,6 +5,7 @@ import { useData } from '@/hooks/useData';
 import { listCourses } from '@/services/courses';
 import { isSafeUrl, telHref, whatsappHref } from '@/utils/contact';
 import { Icon, type IconName } from '@/components/ui/Icon';
+import { Comet } from '@/components/decor/Comet';
 import { Brand } from './Brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { navItems } from './navItems';
@@ -27,6 +28,7 @@ export function Footer() {
       {/* the page's signal path terminates here */}
       <svg aria-hidden className="absolute left-0 top-0 h-6 w-full text-board-line" preserveAspectRatio="none" viewBox="0 0 1200 24">
         <path d="M0 12h420l10-10h340l10 10h420" fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <Comet d="M0 12h420l10-10h340l10 10h420" color="#5BD3F2" width={1.6} duration={9} tail={0.4} />
       </svg>
       <div className="container-x grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="space-y-4">
@@ -39,7 +41,7 @@ export function Footer() {
                 {social.map((x) => (
                   <li key={x.icon}>
                     <a href={x.href} target="_blank" rel="noopener noreferrer" aria-label={x.label}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-md ring-1 ring-white/15 hover:text-trace-bright hover:ring-trace-bright">
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-md ring-1 ring-white/15 transition duration-300 hover:-translate-y-1 hover:text-trace-bright hover:ring-trace-bright">
                       <Icon name={x.icon} />
                     </a>
                   </li>
@@ -52,8 +54,8 @@ export function Footer() {
         <nav aria-label={t.footer.explore}>
           <h2 className="mb-3 font-display text-[16px] font-semibold text-white">{t.footer.explore}</h2>
           <ul className="space-y-1 text-[15px]">
-            {navItems(t).map((i) => <li key={i.to}><Link to={i.to} className="inline-block py-1 hover:text-trace-bright">{i.label}</Link></li>)}
-            <li><Link to="/privacy" className="inline-block py-1 hover:text-trace-bright">{t.contact.privacyLink}</Link></li>
+            {navItems(t).map((i) => <li key={i.to}><Link to={i.to} className="inline-block py-1 transition duration-300 hover:translate-x-1 hover:text-trace-bright">{i.label}</Link></li>)}
+            <li><Link to="/privacy" className="inline-block py-1 transition duration-300 hover:translate-x-1 hover:text-trace-bright">{t.contact.privacyLink}</Link></li>
           </ul>
         </nav>
 
@@ -61,7 +63,7 @@ export function Footer() {
           <h2 className="mb-3 font-display text-[16px] font-semibold text-white">{t.footer.courses}</h2>
           <ul className="space-y-1 text-[15px]">
             {(courses.data ?? []).slice(0, 6).map((c) => (
-              <li key={c.id}><Link to={`/courses/${c.slug}`} className="inline-block py-1 hover:text-trace-bright">{pick(c, 'course_name')}</Link></li>
+              <li key={c.id}><Link to={`/courses/${c.slug}`} className="inline-block py-1 transition duration-300 hover:translate-x-1 hover:text-trace-bright">{pick(c, 'course_name')}</Link></li>
             ))}
             <li><Link to="/courses" className="inline-block py-1 text-trace-bright hover:underline">{t.courses.all}</Link></li>
           </ul>

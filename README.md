@@ -57,7 +57,14 @@ The live site is <https://mpower-website.onrender.com>. After pushing to `main`,
 - **`/sitemap.xml`** is generated live from the database, so new courses and updates are listed without a rebuild.
 - **`/robots.txt`** allows indexing on the main address. When a custom domain is set, it asks search engines to ignore the `*.pages.dev` copy, so results are not split across two addresses.
 
-**Visual identity.** Deep navy with a faint engineering grid, white surfaces, electric-cyan traces and a green "status LED" accent. The hero is an IC package whose output traces run to the center's real course names, with an oscilloscope strip (square pulses turning into a sine wave) underneath. That single animation runs once on load. Down the home page, a trace connects the sections, and each section's node lights once as it scrolls into view. Everything respects the "reduce motion" setting.
+**Visual identity.** Deep navy with a faint engineering grid, white surfaces, electric-cyan traces and a green "status LED" accent. The hero is an IC package whose output traces run to the center's real course names, with an oscilloscope strip (square pulses turning into a sine wave) underneath. Down the home page, a trace connects the sections and fills as you scroll, and each section's node lights as it comes into view.
+
+**Motion.** All of it is CSS and inline SVG, with no animation library, and it lives in the "Motion" part of `src/index.css`:
+
+- *Current.* Orange pulses (the logo's colour, `spark`) run along the cables in the hero photo, the hero's circuit and the oscilloscope strip (`decor/PowerLines`, `HeroSchematic`, `Waveform`, all using `Comet`). The cable paths in `PowerLines.tsx` are traced on `image/bg.webp`, so **if you replace that photo, redraw or remove the paths**.
+- *Equipment.* A running motor on inner page headers (`decor/Motor`), a three-phase oscilloscope in the contact section (`decor/Scope`) and small working drawings beside the four reasons (`home/WhyIcon`, same order as `why.items`).
+- *Motion blur.* Pulses leave a trail, the motor's rotor smears as it turns, and content, photos and page changes move from blurred to sharp (`ui/Reveal`). The blur is lighter on phones, and most looping drawings pause when off screen.
+- *Reduce motion.* Visitors who turn this setting on see everything at once, without movement.
 
 ---
 

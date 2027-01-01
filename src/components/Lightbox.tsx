@@ -58,7 +58,7 @@ export function Lightbox({ images, index, total, onIndex, onClose }: {
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16" onClick={(e) => e.target === e.currentTarget && onClose()}>
         {!loaded && <img src={mediaUrl(img.thumb_path) ?? ''} alt="" aria-hidden className="absolute max-h-full max-w-full scale-100 object-contain opacity-60 blur-sm" />}
         <img key={img.id} src={mediaUrl(img.image_path) ?? ''} alt={cap.text} onLoad={() => setLoaded(true)}
-          className="relative max-h-full max-w-full object-contain transition-opacity duration-200" style={{ opacity: loaded ? 1 : 0 }} />
+          className="relative max-h-full max-w-full object-contain transition-[opacity,filter,transform] duration-500" style={loaded ? undefined : { opacity: 0, filter: 'blur(12px)', transform: 'scale(.98)' }} />
         {images.length > 1 && <>
           <button type="button" onClick={() => go(-1)} aria-label={t.gallery.prev}
             className="absolute left-2 top-1/2 hidden h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-board/70 ring-1 ring-white/20 hover:ring-trace-bright sm:inline-flex">

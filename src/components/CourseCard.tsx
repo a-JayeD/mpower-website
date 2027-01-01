@@ -18,7 +18,7 @@ export function CourseCard({ course, headingLevel = 3 }: { course: Course; headi
   const H = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
-    <article className="group relative focus-within:ring-2 focus-within:ring-trace focus-within:ring-offset-2 flex flex-col overflow-hidden rounded-lg border border-line bg-white shadow-card transition-[border-color,box-shadow] hover:border-trace/60 hover:shadow-lift">
+    <article className="group focus-within:ring-2 focus-within:ring-trace focus-within:ring-offset-2 card flex h-full flex-col">
       <div className="relative">
         {img ? <Img src={img} alt="" ratio="16/9" /> : <BoardPlaceholder label={name.text} />}
         <span className={cn('absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium',
@@ -28,7 +28,7 @@ export function CourseCard({ course, headingLevel = 3 }: { course: Course; headi
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <H className="text-[1.3rem] font-semibold leading-snug" lang={name.lang}>
+        <H className="text-[1.3rem] font-semibold leading-snug transition-colors group-hover:text-trace-dark" lang={name.lang}>
           <Link to={`/courses/${course.slug}`} className="card-link focus-visible:outline-none">{name.text}</Link>
         </H>
         {otherName && otherName !== name.text && <p className="text-[15px] text-ink-muted" lang={other}>{otherName}</p>}
