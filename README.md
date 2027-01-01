@@ -184,7 +184,7 @@ The `functions/` folder is detected and deployed automatically. `public/_routes.
 
 | Name | Value |
 |---|---|
-| `VITE_API_URL` | address of the API, e.g. `https://mpower-api.onrender.com` |
+| `VITE_API_URL` | address of the API, e.g. `https://mpower-api-0927.onrender.com` |
 | `VITE_SITE_URL` | `https://<project>.pages.dev` for now (no trailing slash) |
 | `NODE_VERSION` | `20` |
 
