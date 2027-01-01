@@ -18,6 +18,8 @@ function prerenderMeta(siteUrl: string | undefined): Plugin {
     closeBundle() {
       const dist = fileURLToPath(new URL('./dist', import.meta.url));
       const template = readFileSync(join(dist, 'index.html'), 'utf8');
+      // Render shows 404.html for unknown addresses: let the app handle course, update and album pages.
+      writeFileSync(join(dist, '404.html'), template);
       for (const [route, meta] of Object.entries(seoRoutes.routes)) {
         const tags = headTags({
           title: meta.title.bn,

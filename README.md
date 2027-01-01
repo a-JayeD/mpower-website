@@ -11,7 +11,7 @@ Visitor ──► Render static site (this repository)
             mpower-api on Render (mpower-admin/server) ──► Neon database: published rows only
 ```
 
-The live site is <https://mpower-website.onrender.com>. It redeploys on every push to `main`. Its Render settings: build command `npm install && npm run build`, publish directory `dist`, variables `NODE_VERSION`, `VITE_API_URL` and `VITE_SITE_URL`, and a rewrite from `/*` to `/index.html`.
+The live site is <https://mpower-website.onrender.com>. After pushing to `main`, choose **Manual Deploy** in Render. (Automatic deploys need the GitHub account connected to Render.) Its Render settings: build command `npm install && npm run build`, publish directory `dist`, variables `NODE_VERSION`, `VITE_API_URL` and `VITE_SITE_URL`, and a rewrite from `/*` to `/index.html`.
 
 > The `functions/` folder (link previews for single courses, updates and albums, `sitemap.xml` and `robots.txt`) only runs on Cloudflare Pages, which the steps below describe as an alternative host. On Render those pages work normally but share the site's general preview.
 
