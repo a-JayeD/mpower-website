@@ -6,7 +6,7 @@ if (!url) {
 }
 
 export const config = {
-  /** Address of the Admin Dashboard, which also serves the API (Neon database). */
+  /** Address of the API service (mpower-admin/server, Neon database). */
   apiUrl: url ?? '',
   /** Final public address (no trailing slash) or the current origin. */
   siteUrl: (import.meta.env.VITE_SITE_URL?.replace(/\/$/, '') || (typeof window !== 'undefined' ? window.location.origin : '')),

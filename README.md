@@ -5,17 +5,15 @@ The public website for M.Power Engineering, an electronics and electrical engine
 All content comes from the **Admin Dashboard** (the separate `mpower-admin` project). Both projects use the same Neon database, so nothing is entered twice.
 
 ```
-Visitor ──► Cloudflare Pages
-              ├─ static files (free, unlimited)          every normal page
-              └─ 3 tiny Functions (Workers free tier)    link previews for course,
-                                                         update and album pages,
-                                                         sitemap.xml, robots.txt
-                        │
-                        ▼
-            Admin Dashboard's API on Neon: published rows only, through Row Level Security
+Visitor ──► Render static site (this repository)
+               │
+               ▼
+            mpower-api on Render (mpower-admin/server) ──► Neon database: published rows only
 ```
 
-There is no server to rent and no paid API. The site works on the free `your-project.pages.dev` address; a domain is optional.
+The live site is <https://mpower-website.onrender.com>. It redeploys on every push to `main`. Its Render settings: build command `npm install && npm run build`, publish directory `dist`, variables `NODE_VERSION`, `VITE_API_URL` and `VITE_SITE_URL`, and a rewrite from `/*` to `/index.html`.
+
+> The `functions/` folder (link previews for single courses, updates and albums, `sitemap.xml` and `robots.txt`) only runs on Cloudflare Pages, which the steps below describe as an alternative host. On Render those pages work normally but share the site's general preview.
 
 ---
 
@@ -186,7 +184,7 @@ The `functions/` folder is detected and deployed automatically. `public/_routes.
 
 | Name | Value |
 |---|---|
-| `VITE_API_URL` | address of the Admin Dashboard, e.g. `https://mpower-admin.pages.dev` |
+| `VITE_API_URL` | address of the API, e.g. `https://mpower-api.onrender.com` |
 | `VITE_SITE_URL` | `https://<project>.pages.dev` for now (no trailing slash) |
 | `NODE_VERSION` | `20` |
 
