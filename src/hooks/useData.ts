@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 /**
  * Tiny data loader with an in-memory cache.
  * Pages visited again within STALE_MS render instantly from cache and are not
- * refetched, which keeps Supabase usage low on the free tier. No polling, no realtime.
+ * refetched, which keeps database usage low on the free tier. No polling, no realtime.
  */
 const STALE_MS = 5 * 60 * 1000;
 const cache = new Map<string, { at: number; data: unknown }>();

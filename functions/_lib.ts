@@ -9,31 +9,27 @@
 import { headTags, injectHead, seoRoutes, type HeadInput } from '../src/lib/seo/head';
 
 export interface Env {
-  VITE_SUPABASE_URL: string;
-  VITE_SUPABASE_ANON_KEY: string;
+  VITE_API_URL: string;
   VITE_SITE_URL?: string;
   ASSETS: Fetcher;
 }
 
 export const CACHE_SECONDS = 300;
 
-/** Public read from Supabase REST with the anon key (Row Level Security applies). */
+/** Public read from the Admin Dashboard's API (Row Level Security applies). */
 export async function rest<T>(env: Env, path: string): Promise<T[]> {
-  const base = (env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-  const key = env.VITE_SUPABASE_ANON_KEY || '';
-  const headers: Record<string, string> = { apikey: key, Accept: 'application/json' };
-  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
+  const base = (env.VITE_API_URL || '').replace(/\/$/, '');
   // Give up quickly: a slow database must never hold the page back.
   const res = await fetch(`${base}/rest/v1/${path}`, {
-    headers, signal: AbortSignal.timeout(2500), cf: { cacheTtl: 60, cacheEverything: true },
+    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500), cf: { cacheTtl: 60, cacheEverything: true },
   } as RequestInit);
-  if (!res.ok) throw new Error(`Supabase ${res.status}`);
+  if (!res.ok) throw new Error(`API ${res.status}`);
   return res.json();
 }
 
 export function mediaUrl(env: Env, path: string | null | undefined): string | undefined {
   if (!path) return undefined;
-  const base = (env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+  const base = (env.VITE_API_URL || '').replace(/\/$/, '');
   return `${base}/storage/v1/object/public/public-media/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
@@ -53,7 +49,7 @@ export const siteName = seoRoutes.siteName;
 /**
  * Serve the app's HTML with page-specific head tags. Falls back to the plain
  * app (which shows its own "not found" or loads the data itself) on any error,
- * so a Supabase hiccup never breaks the page.
+ * so a database hiccup never breaks the page.
  */
 export async function htmlWithHead(
   ctx: EventContext<Env, string, unknown>,

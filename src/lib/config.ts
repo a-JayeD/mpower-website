@@ -1,14 +1,13 @@
-const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
 
-if (!url || !key) {
+if (!url) {
   // Fail loudly during setup instead of showing an empty site.
-  console.error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. Copy .env.example to .env.local.');
+  console.error('Missing VITE_API_URL. Copy .env.example to .env.local.');
 }
 
 export const config = {
-  supabaseUrl: url ?? '',
-  supabaseKey: key ?? '',
+  /** Address of the Admin Dashboard, which also serves the API (Neon database). */
+  apiUrl: url ?? '',
   /** Final public address (no trailing slash) or the current origin. */
   siteUrl: (import.meta.env.VITE_SITE_URL?.replace(/\/$/, '') || (typeof window !== 'undefined' ? window.location.origin : '')),
   mediaBucket: 'public-media',

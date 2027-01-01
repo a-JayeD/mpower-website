@@ -2,7 +2,7 @@
 
 The public website for M.Power Engineering, an electronics and electrical engineering training center in Bangladesh. Visitors can see courses with fees and class counts, instructors, the photo gallery, updates and notices, success stories and FAQs, and can send a message. They never log in.
 
-All content comes from the **Admin Dashboard** (the separate `mpower-admin` project). Both projects use the same Supabase project, so nothing is entered twice.
+All content comes from the **Admin Dashboard** (the separate `mpower-admin` project). Both projects use the same Neon database, so nothing is entered twice.
 
 ```
 Visitor ──► Cloudflare Pages
@@ -12,7 +12,7 @@ Visitor ──► Cloudflare Pages
                                                          sitemap.xml, robots.txt
                         │
                         ▼
-            Supabase (free): reads published rows only, through Row Level Security
+            Admin Dashboard's API on Neon: published rows only, through Row Level Security
 ```
 
 There is no server to rent and no paid API. The site works on the free `your-project.pages.dev` address; a domain is optional.
@@ -24,7 +24,7 @@ There is no server to rent and no paid API. The site works on the free `your-pro
 1. [What visitors get](#what-visitors-get)
 2. [How it is built](#how-it-is-built)
 3. [Project structure](#project-structure)
-4. [Deployment: 21 steps](#deployment-21-steps)
+4. [Deployment](#deployment)
 5. [Editing the fixed texts](#editing-the-fixed-texts)
 6. [Privacy and security](#privacy-and-security)
 7. [Free-tier budget](#free-tier-budget)
@@ -48,14 +48,14 @@ There is no server to rent and no paid API. The site works on the free `your-pro
 |---|---|---|
 | UI | React 18, TypeScript (strict), Tailwind CSS | Small, typed, consistent |
 | Build | Vite, fully static | Cloudflare serves static files for free |
-| Data | A ~80-line `fetch` client for Supabase's REST API | Replaces supabase-js; the home page's JavaScript is about 80 KB gzipped |
+| Data | A ~80-line `fetch` client for the dashboard's REST API | No library needed; the home page's JavaScript is about 80 KB gzipped |
 | Fonts | IBM Plex Sans / Plex Sans Condensed + Hind Siliguri for Bangla | Engineering-document feel; proper Bangla rendering |
 | SEO | Per-page titles, descriptions, Open Graph, canonical, hreflang, JSON-LD, sitemap, robots | See below |
 
 **How metadata reaches search engines and link previews:**
 
 - **Fixed pages** (Home, About, Courses…) get their own `about.html`, `faq.html`, etc. at build time, with the right title and description already in the HTML.
-- **Course, update and album pages** pass through a small Pages Function. It reads that one record from Supabase and writes its title, description, image and structured data into the HTML before sending it. If Supabase is slow (over 2.5 s) or down, the normal page is sent unchanged and loads its data in the browser.
+- **Course, update and album pages** pass through a small Pages Function. It reads that one record from the API and writes its title, description, image and structured data into the HTML before sending it. If the database is slow (over 2.5 s) or down, the normal page is sent unchanged and loads its data in the browser.
 - **`/sitemap.xml`** is generated live from the database, so new courses and updates are listed without a rebuild.
 - **`/robots.txt`** allows indexing on the main address. When a custom domain is set, it asks search engines to ignore the `*.pages.dev` copy, so results are not split across two addresses.
 
@@ -68,7 +68,7 @@ There is no server to rent and no paid API. The site works on the free `your-pro
 ```
 mpower-website/
 ├── functions/                  Cloudflare Pages Functions (only these URLs run code)
-│   ├── _lib.ts                 Supabase read, head injection, caching, fallbacks
+│   ├── _lib.ts                 API read, head injection, caching, fallbacks
 │   ├── courses/[slug].ts       Link preview + Course structured data
 │   ├── updates/[slug].ts       Link preview + NewsArticle structured data
 │   ├── gallery/[slug].ts       Link preview for albums
@@ -101,9 +101,9 @@ mpower-website/
 
 ---
 
-## Deployment: 21 steps
+## Deployment
 
-You need a computer, a free GitHub account, a free Cloudflare account and the Supabase project that the Admin Dashboard already uses. If the Admin Dashboard is not set up yet, do that first by following its README. This takes about 45 minutes.
+You need a computer, a free GitHub account, a free Cloudflare account and the address of the Admin Dashboard. If the Admin Dashboard is not set up yet, do that first by following its README. This takes about 45 minutes.
 
 ### Part A: Your computer
 
@@ -129,39 +129,11 @@ or unzip the project folder, open a terminal inside it, and run `git init`.
 npm install
 ```
 
-### Part B: Supabase (shared with the Admin Dashboard)
+### Part B: Connect to the Admin Dashboard
 
-**4. Create the Supabase project.** Skip this if the Admin Dashboard already has one, because both must use the **same** project. Otherwise, sign up at <https://supabase.com>, choose **New project**, and pick the region **Southeast Asia (Singapore)**.
+**4–7. Set up the Admin Dashboard first** by following its README. It holds the database, the rules about what visitors may read, and the photos.
 
-**5. Configure the database.** In **SQL Editor**, run the Admin Dashboard's migrations in order: `001` to `005`, plus **`006_public_site.sql`**, which the website needs. Migration 006 adds:
-
-- the readable web addresses (slugs)
-- the About-page text and map fields in Settings
-- protection against floods of contact-form messages
-
-Run each file once. Re-running 006 on a database that already has it will fail harmlessly with "already exists".
-
-**6. Check the public access rules (RLS).** These were created by migration `003_rls_policies.sql`; you don't write any. To confirm, open **Authentication → Policies** (or **Database → Policies**). Visitors (the `anon` role) should only be able to read:
-
-- courses whose status is *Active* or *Upcoming*
-- published albums and their photos
-- published updates whose publish date has passed
-- active instructors, published success stories and FAQs
-- site settings
-
-They may *insert* into `contact_messages` (five columns only) and cannot read messages back. Students, enrollments, attendance, admins and the activity log have no `anon` access at all.
-
-**7. Check the storage buckets.** Migration `004_storage.sql` created them. Under **Storage** you should see `public-media` (public; course, gallery, instructor, update and story images) and `student-photos` (private; never used by the website). Nothing else is needed.
-
-**8. Add the environment variables locally.** Copy `.env.example` to `.env.local` and fill it in from **Project Settings → API**:
-
-```bash
-VITE_SUPABASE_URL=https://abcd1234.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOi...        # anon / publishable key, safe to expose
-VITE_SITE_URL=                              # leave empty for now
-```
-
-Never put the `service_role` key here. `.env.local` is in `.gitignore`.
+**8. Add the environment variables locally.** Copy `.env.example` to `.env.local`. Nothing in it is secret.
 
 **9. Run it locally.**
 
@@ -214,8 +186,7 @@ The `functions/` folder is detected and deployed automatically. `public/_routes.
 
 | Name | Value |
 |---|---|
-| `VITE_SUPABASE_URL` | your Project URL |
-| `VITE_SUPABASE_ANON_KEY` | the anon / publishable key |
+| `VITE_API_URL` | address of the Admin Dashboard, e.g. `https://mpower-admin.pages.dev` |
 | `VITE_SITE_URL` | `https://<project>.pages.dev` for now (no trailing slash) |
 | `NODE_VERSION` | `20` |
 
@@ -260,26 +231,16 @@ Then change `VITE_SITE_URL` to `https://mpowerengineer.org` (step 15) and choose
 
 Fill in **both** English and Bangla where you can. If one is empty, the website shows the other language rather than leaving a gap.
 
-**20. Monitor Supabase usage.** In Supabase, open **Organization → Usage** (or **Project → Reports**) about once a month. The numbers that matter on the free plan are:
-
-| Metric | Free limit | What uses it here |
-|---|---|---|
-| Database size | 500 MB | Text only. Thousands of updates and messages are still a few MB |
-| Storage size | 1 GB | Photos (see step 21) |
-| Egress (data sent out) | 5 GB / month | Mostly photo views. Thumbnails are about 30 KB, full photos 150–400 KB, opened only on tap |
-| Monthly active users | 50,000 | Not used: visitors don't log in |
-
-Supabase emails the owner when a project approaches a limit. Free projects also pause after about a week with **no activity at all**. Daily use of the Admin Dashboard prevents this; if it happens, click **Restore** in Supabase.
+**20. Monitor usage.** In the Neon console, the project page shows database size, storage and traffic against the free limits. Photos use the most.
 
 On Cloudflare, **Workers & Pages → your project → Metrics** shows Function requests. The free tier allows 100,000 per day; only course, update and album pages, the sitemap and robots.txt count.
 
-**21. Keep image storage under 1 GB.**
+**21. Keep image storage small.**
 
-- Upload through the Admin Dashboard only. It resizes every photo in the browser before upload (gallery 1600 px plus a 480 px thumbnail, around 200–400 KB in total per photo), so about 2,500 or more gallery photos fit in 1 GB.
+- Upload through the Admin Dashboard only. It resizes every photo in the browser before upload (gallery 1600 px plus a 480 px thumbnail, around 200–400 KB in total per photo).
 - Each album page in the Admin Dashboard shows its total size. Check the largest ones once a term.
 - Don't upload near-duplicates. Pick the best 15–30 photos of an event rather than all 200.
 - Delete old albums you no longer need from the Admin Dashboard (this also deletes the files). Download them first with the Admin project's `npm run backup:storage` if you want to keep them.
-- Supabase → **Storage** shows the exact space used per bucket.
 
 ---
 
@@ -296,7 +257,7 @@ Page titles and descriptions for search engines are in `src/lib/seo/routes.json`
 - **Visitors' data.** The only personal data handled is what someone types into the contact form. It goes to `contact_messages` through an insert-only permission on five columns. Visitors can never read messages, including their own. A hidden honeypot field and a minimum fill time stop simple bots, and the database rejects duplicates and bursts. The `/privacy` page explains this in both languages.
 - **No accounts, no trackers.** There are no analytics, advertising or social-network scripts. Share buttons are plain links. Only the language preference and a cached copy of the public settings are stored in the browser.
 - **Private data stays private.** The site never queries students, enrollments, attendance, admins or the activity log. Row Level Security would refuse it anyway.
-- **Headers** (`public/_headers`): a strict Content Security Policy (scripts only from this site; images only from this site and Supabase; frames only from Google Maps), no framing of the site, HSTS, nosniff and a restrictive Permissions-Policy. If you ever give Supabase a custom domain, add it to `img-src` and `connect-src`.
+- **Headers** (`public/_headers`): a strict Content Security Policy (scripts only from this site; images only from this site and the Admin Dashboard; frames only from Google Maps), no framing of the site, HSTS, nosniff and a restrictive Permissions-Policy. If the dashboard's address changes, update it to `img-src` and `connect-src`.
 - **Safe content.** Admin-entered text is shown as plain text; only `http(s)` links are made clickable, and they open with `rel="noopener noreferrer nofollow"`. The map accepts only Google's embed URLs.
 
 ## Free-tier budget
@@ -305,8 +266,8 @@ Page titles and descriptions for search engines are in `src/lib/seo/routes.json`
 |---|---|
 | Cloudflare Pages static requests | Free and unlimited |
 | Cloudflare Functions | One per visit to a course, update or album page (plus crawlers). Well under 100,000/day |
-| Supabase reads | Each page makes 1–7 small requests. Results are cached in the browser for 5 minutes, and Functions cache their reads for 1–5 minutes |
-| Supabase storage / egress | Thumbnails everywhere; full photos only in the viewer; the map loads only on tap |
+| Database reads | Each page makes 1–7 small requests. Results are cached in the browser for 5 minutes, and Functions cache their reads for 1–5 minutes |
+| Photo storage / traffic | Thumbnails everywhere; full photos only in the viewer; the map loads only on tap |
 
 There are no realtime subscriptions and no polling.
 
@@ -314,13 +275,13 @@ There are no realtime subscriptions and no polling.
 
 | Problem | Fix |
 |---|---|
-| Pages show "This section could not load" | Check `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in Cloudflare, then redeploy (they are built into the files). Check the Supabase project isn't paused. |
+| Pages show "This section could not load" | Check `VITE_API_URL` in Cloudflare, then redeploy (it is built into the files). Check that the Admin Dashboard opens. |
 | Courses are missing | Only *Active* and *Upcoming* courses are public. Check the status in the Admin Dashboard. |
 | An update doesn't appear | It must be **Published** and its publish date must have passed (Bangladesh time). |
 | An album doesn't appear | It must be **Published** and contain at least one photo. |
 | Facebook shows an old preview | Paste the link into <https://developers.facebook.com/tools/debug/> and click **Scrape again**. |
 | Preview image missing | Set `VITE_SITE_URL` (step 15) and redeploy. Give the update or course a cover image. |
-| Course pages show the generic title when shared | Make sure the `functions/` folder was deployed (Pages → Functions tab) and migration 006 was run (it creates the slugs). |
+| Course pages show the generic title when shared | Make sure the `functions/` folder was deployed (Pages → Functions tab). |
 | Map doesn't show | The link must start with `https://www.google.com/maps/embed?`. Use **Embed a map**, not the normal share link. |
 | "Cannot find module @rollup/rollup-…" during `npm run build` | A known npm bug. Delete `node_modules` and `package-lock.json`, then run `npm install` again. |
 | Run all type checks | `npm run typecheck` (site and Functions) |

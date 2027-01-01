@@ -1,7 +1,7 @@
 /**
- * Minimal read-only client for Supabase's REST API (PostgREST).
- * The public site only needs simple reads and one insert, so this replaces
- * the ~60 kB supabase-js library with a few lines of fetch.
+ * Minimal client for the Admin Dashboard's REST API (PostgREST on Neon).
+ * The public site only needs simple reads and one insert, so a few lines of
+ * fetch are enough.
  * What visitors can see is decided by Row Level Security in the database.
  */
 import { config } from './config';
@@ -10,13 +10,6 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string, public hint?: string) {
     super(message);
   }
-}
-
-function headers(extra: Record<string, string> = {}): Record<string, string> {
-  const h: Record<string, string> = { apikey: config.supabaseKey, ...extra };
-  // Legacy anon keys are JWTs and also go in Authorization; new publishable keys must not.
-  if (config.supabaseKey.startsWith('eyJ')) h.Authorization = `Bearer ${config.supabaseKey}`;
-  return h;
 }
 
 async function fail(res: Response): Promise<never> {
@@ -40,7 +33,7 @@ export async function select<T>(table: string, opts: SelectOptions): Promise<{ r
   const extra: Record<string, string> = {};
   if (opts.range) { extra['Range-Unit'] = 'items'; extra.Range = `${opts.range[0]}-${opts.range[1]}`; }
   if (opts.count) extra.Prefer = 'count=exact';
-  const res = await fetch(`${config.supabaseUrl}/rest/v1/${table}?${qs}`, { headers: headers(extra), signal: opts.signal });
+  const res = await fetch(`${config.apiUrl}/rest/v1/${table}?${qs}`, { headers: extra, signal: opts.signal });
   if (!res.ok && res.status !== 206) await fail(res);
   const rows = (await res.json()) as T[];
   const cr = res.headers.get('content-range'); // "0-11/57"
@@ -55,9 +48,9 @@ export async function selectOne<T>(table: string, params: Record<string, string>
 
 /** Insert without reading the row back (anonymous visitors may not read contact messages). */
 export async function insert(table: string, row: Record<string, unknown>): Promise<void> {
-  const res = await fetch(`${config.supabaseUrl}/rest/v1/${table}`, {
+  const res = await fetch(`${config.apiUrl}/rest/v1/${table}`, {
     method: 'POST',
-    headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+    headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     body: JSON.stringify(row),
   });
   if (!res.ok) await fail(res);
@@ -67,5 +60,5 @@ export async function insert(table: string, row: Record<string, unknown>): Promi
 export function mediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   const clean = path.split('/').map(encodeURIComponent).join('/');
-  return `${config.supabaseUrl}/storage/v1/object/public/${config.mediaBucket}/${clean}`;
+  return `${config.apiUrl}/storage/v1/object/public/${config.mediaBucket}/${clean}`;
 }
