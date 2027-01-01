@@ -23,7 +23,7 @@ export default function ContactPage() {
     <>
       <PageHeader title={t.contact.title} intro={t.contact.intro} />
       <div className="container-x grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr]">
-        <Reveal className="space-y-6">
+        <Reveal className="min-w-0 space-y-6">
           <ContactDetails />
           <MapEmbed />
         </Reveal>

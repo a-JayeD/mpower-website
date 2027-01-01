@@ -33,7 +33,7 @@ export function ContactDetails() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] text-ink-muted">{r.label}</span>
-              <span className="block whitespace-pre-line font-medium text-ink" lang={r.lang}>{r.value}</span>
+              <span className="block whitespace-pre-line font-medium text-ink [overflow-wrap:anywhere]" lang={r.lang}>{r.value}</span>
             </span>
             {r.href && <Icon name={r.external ? 'external' : 'right'} className="mt-3 h-4 w-4 shrink-0 text-ink-muted" />}
           </>
