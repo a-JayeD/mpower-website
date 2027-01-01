@@ -5,6 +5,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { listAlbums } from '@/services/gallery';
 import type { AlbumCategory } from '@/types/content';
 import { cn } from '@/utils/cn';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyBlock, ErrorBlock, Skeleton } from '@/components/ui/Feedback';
 import { AlbumCard } from '@/components/AlbumCard';
@@ -35,7 +36,7 @@ export default function GalleryPage() {
         {q.error ? <ErrorBlock onRetry={q.retry} />
           : !q.data ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[4/3]" />)}</div>
           : shown.length === 0 ? <EmptyBlock>{t.gallery.empty}</EmptyBlock>
-          : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map((a) => <AlbumCard key={a.id} album={a} headingLevel={2} />)}</div>}
+          : <Reveal key={cat} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shown.map((a) => <AlbumCard key={a.id} album={a} headingLevel={2} />)}</Reveal>}
       </div>
     </>
   );

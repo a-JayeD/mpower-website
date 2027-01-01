@@ -12,7 +12,7 @@ export function Img({ className, wrapperClassName, ratio, alt, ...rest }: ImgHTM
   return (
     <div className={cn('relative overflow-hidden bg-board-2/10', wrapperClassName)} style={ratio ? { aspectRatio: ratio } : undefined}>
       <img loading="lazy" decoding="async" alt={alt} onLoad={() => setLoaded(true)}
-        className={cn('h-full w-full object-cover transition-opacity duration-300', loaded ? 'opacity-100' : 'opacity-0', className)} {...rest} />
+        className={cn('zoom h-full w-full object-cover', loaded ? 'opacity-100' : 'opacity-0 blur-md', className)} {...rest} />
     </div>
   );
 }

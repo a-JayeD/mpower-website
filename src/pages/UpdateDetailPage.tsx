@@ -6,6 +6,7 @@ import { useData } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { getUpdate, listUpdates } from '@/services/updates';
 import { excerpt, RichText } from '@/utils/text';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorBlock, Skeleton } from '@/components/ui/Feedback';
 import { Img } from '@/components/ui/Img';
@@ -52,7 +53,7 @@ export default function UpdateDetailPage() {
         intro={<span className="flex flex-wrap gap-x-4 text-white/70"><span className="text-trace-bright">{t.updates.types[u.type]}</span><time dateTime={u.publish_date}>{t.updates.published} {date(u.publish_date)}</time></span>} />
       <article className="container-x py-12 sm:py-16">
         <div className="max-w-3xl">
-          {cover && <Img src={cover} alt="" ratio="16/9" wrapperClassName="mb-8 rounded-lg" loading="eager" />}
+          {cover && <Img src={cover} alt="" ratio="16/9" wrapperClassName="mb-8 rounded-xl shadow-card" loading="eager" />}
           <RichText text={body.text} lang={body.lang} className="prose-body text-[17.5px]" />
           <div className="mt-10 border-t border-line pt-6">
             <ShareButtons title={title.text} url={`${config.siteUrl}/updates/${u.slug}`} />
@@ -66,7 +67,7 @@ export default function UpdateDetailPage() {
               <h2 id="more-updates" className="text-[1.6rem] font-semibold">{t.updates.more}</h2>
               <Link to="/updates" className="link">{t.updates.all}</Link>
             </div>
-            <div className="grid gap-6 md:grid-cols-3">{more.data!.rows.map((x) => <UpdateCard key={x.id} update={x} />)}</div>
+            <Reveal className="grid gap-6 md:grid-cols-3">{more.data!.rows.map((x) => <UpdateCard key={x.id} update={x} />)}</Reveal>
           </div>
         </section>
       )}

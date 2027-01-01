@@ -7,6 +7,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { getCourse, listCourses } from '@/services/courses';
 import { excerpt, RichText } from '@/utils/text';
 import { telHref, whatsappHref } from '@/utils/contact';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorBlock, Skeleton } from '@/components/ui/Feedback';
 import { Icon } from '@/components/ui/Icon';
@@ -73,7 +74,7 @@ export default function CourseDetailPage() {
         intro={otherName && otherName !== name.text ? <span lang={other}>{otherName}</span> : undefined} />
       <div className="container-x grid gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_23rem]">
         <div className="min-w-0">
-          {img && <Img src={img} alt={name.text} ratio="16/9" wrapperClassName="mb-8 rounded-lg" loading="eager" />}
+          {img && <Img src={img} alt={name.text} ratio="16/9" wrapperClassName="mb-8 rounded-xl shadow-card" loading="eager" />}
           <h2 className="text-[1.5rem] font-semibold">{t.courses.aboutCourse}</h2>
           {desc.text ? <RichText text={desc.text} lang={desc.lang} className="prose-body mt-4 max-w-prose text-[17.5px]" />
             : <p className="mt-4 text-ink-muted">{t.courses.askBody}</p>}
@@ -83,7 +84,7 @@ export default function CourseDetailPage() {
         </div>
 
         <aside className="space-y-6 self-start lg:sticky lg:top-24">
-          <section aria-labelledby="glance" className="rounded-lg border border-line bg-white">
+          <section aria-labelledby="glance" className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
             <h2 id="glance" className="border-b border-line px-5 py-3 text-[1.1rem] font-semibold">{t.courses.atAGlance}</h2>
             <dl className="divide-y divide-line">
               {specs.map((sp) => (
@@ -94,7 +95,7 @@ export default function CourseDetailPage() {
               ))}
             </dl>
           </section>
-          <section aria-labelledby="ask" className="on-dark rounded-lg bg-board p-5 text-white">
+          <section aria-labelledby="ask" className="on-dark tech-grid rounded-xl bg-board shadow-lift p-5 text-white">
             <h2 id="ask" className="text-[1.2rem] font-semibold text-white">{t.courses.askTitle}</h2>
             <p className="mt-2 text-[15.5px] text-white/75">{t.courses.askBody}</p>
             <div className="mt-4 grid gap-2">
@@ -110,7 +111,7 @@ export default function CourseDetailPage() {
         <section aria-labelledby="other-courses" className="border-t border-line bg-white">
           <div className="container-x py-14">
             <h2 id="other-courses" className="mb-6 text-[1.6rem] font-semibold">{t.courses.other}</h2>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{others.map((x) => <CourseCard key={x.id} course={x} />)}</div>
+            <Reveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{others.map((x) => <CourseCard key={x.id} course={x} />)}</Reveal>
           </div>
         </section>
       )}

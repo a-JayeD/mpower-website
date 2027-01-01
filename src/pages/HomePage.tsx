@@ -9,8 +9,12 @@ import { listFaqs, listInstructors, listStories } from '@/services/content';
 import { listUpdates } from '@/services/updates';
 import { listAlbums, listPracticePhotos } from '@/services/gallery';
 import { telHref, whatsappHref } from '@/utils/contact';
+import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { CardsSkeleton, EmptyBlock, ErrorBlock } from '@/components/ui/Feedback';
+import { Scope } from '@/components/decor/Scope';
+import { WhyIcon } from '@/components/home/WhyIcon';
+import { cn } from '@/utils/cn';
 import { Icon } from '@/components/ui/Icon';
 import { HomeHero } from '@/components/home/HomeHero';
 import { FactsStrip } from '@/components/home/FactsStrip';
@@ -40,14 +44,17 @@ export default function HomePage() {
       <FactsStrip courses={courses.data} />
 
       <Section id="why" title={t.why.title} intro={t.why.intro}>
-        <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-          {t.why.items.map((w) => (
-            <li key={w.title} className="border-l-2 border-trace/50 pl-5">
-              <h3 className="text-[1.2rem] font-semibold">{w.title}</h3>
-              <p className="mt-1.5 text-ink-soft">{w.body}</p>
+        <Reveal as="ul" className="grid gap-5 sm:grid-cols-2">
+          {t.why.items.map((w, i) => (
+            <li key={w.title} className="why-item card flex flex-col gap-4 p-6 md:flex-row md:gap-5">
+              <WhyIcon index={i} />
+              <div>
+                <h3 className="text-[1.25rem] font-semibold">{w.title}</h3>
+                <p className="mt-1.5 text-ink-soft">{w.body}</p>
+              </div>
             </li>
           ))}
-        </ul>
+        </Reveal>
       </Section>
 
       <Section id="courses" tone="white" title={t.courses.homeTitle} intro={t.courses.intro} action={{ to: '/courses', label: t.courses.all }}>
@@ -55,59 +62,64 @@ export default function HomePage() {
           : !courses.data ? <CardsSkeleton className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" />
           : courses.data.length === 0 ? <EmptyBlock>{t.courses.empty}</EmptyBlock>
           : (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Reveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {courses.data.slice(0, 6).map((c) => <CourseCard key={c.id} course={c} />)}
-            </div>
+            </Reveal>
           )}
       </Section>
 
       <Section id="practice" title={t.practice.title} intro={t.practice.body} action={{ to: '/gallery', label: t.practice.link }}>
         {photos.data && photos.data.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {photos.data.map((p) => {
+          <Reveal as="ul" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {photos.data.map((p, i) => {
               const cap = pickL(p, 'caption');
+              // A full set of six gets one large photo; phones keep the small, light thumbnail.
+              const large = i === 0 && photos.data!.length === 6;
               return (
-                <li key={p.id}>
-                  <Link to={`/gallery/${p.album.slug}`} className="group block overflow-hidden rounded-md bg-board/10">
+                <li key={p.id} className={large ? 'md:col-span-2 md:row-span-2' : undefined}>
+                  <Link to={`/gallery/${p.album.slug}`} className="group block h-full overflow-hidden rounded-xl bg-board/10 shadow-card">
+                    <picture>
+                    {large && <source media="(min-width: 768px)" srcSet={mediaUrl(p.image_path) ?? undefined} />}
                     <img src={mediaUrl(p.thumb_path) ?? ''} alt={cap.text || pickL(p.album, 'title').text} loading="lazy" decoding="async"
-                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                      className={cn('zoom aspect-[4/3] w-full object-cover', large && 'md:aspect-auto md:h-full')} />
+                    </picture>
                   </Link>
                 </li>
               );
             })}
-          </ul>
+          </Reveal>
         ) : photos.data ? <EmptyBlock>{t.practice.empty}</EmptyBlock> : null}
       </Section>
 
       {(instructors.data?.length ?? 0) > 0 && (
         <Section id="instructors" tone="white" title={t.instructors.homeTitle} intro={t.instructors.intro} action={{ to: '/instructors', label: t.instructors.all }}>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {instructors.data!.map((i) => <InstructorCard key={i.id} instructor={i} />)}
-          </div>
+          </Reveal>
         </Section>
       )}
 
       {(updates.data?.rows.length ?? 0) > 0 && (
         <Section id="updates" title={t.updates.homeTitle} action={{ to: '/updates', label: t.updates.all }}>
-          <div className="grid gap-6 md:grid-cols-3">
+          <Reveal className="grid gap-6 md:grid-cols-3">
             {updates.data!.rows.map((u) => <UpdateCard key={u.id} update={u} />)}
-          </div>
+          </Reveal>
         </Section>
       )}
 
       {(albums.data?.length ?? 0) > 0 && (
         <Section id="gallery" tone="white" title={t.gallery.homeTitle} action={{ to: '/gallery', label: t.gallery.all }}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {albums.data!.map((a) => <AlbumCard key={a.id} album={a} />)}
-          </div>
+          </Reveal>
         </Section>
       )}
 
       {(stories.data?.length ?? 0) > 0 && (
         <Section id="stories" title={t.stories.homeTitle} intro={t.stories.intro} action={{ to: '/success-stories', label: t.stories.all }}>
-          <div className="grid gap-6 md:grid-cols-3">
+          <Reveal className="grid gap-6 md:grid-cols-3">
             {stories.data!.map((st) => <SuccessStoryCard key={st.id} story={st} />)}
-          </div>
+          </Reveal>
         </Section>
       )}
 
@@ -117,14 +129,15 @@ export default function HomePage() {
         </Section>
       )}
 
-      <Section id="contact" tone="dark" title={t.cta.title} intro={t.cta.body}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <Section id="contact" tone="dark" title={t.cta.title} intro={t.cta.body}
+        decor={<Scope className="absolute right-0 top-1/2 hidden w-[22rem] -translate-y-1/2 rounded-xl border border-board-line shadow-lift lg:block" />}>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:pr-[24rem]">
           {s?.phone && <a href={telHref(s.phone)} className="btn btn-primary text-[17px]"><Icon name="phone" />{t.common.call} <span className="tabular-nums">{s.phone}</span></a>}
           {s?.whatsapp && <a href={whatsappHref(s.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp text-[17px]"><Icon name="whatsapp" />{t.common.whatsapp}</a>}
           <Link to="/contact" className="btn btn-ghost-dark text-[17px]"><Icon name="mail" />{t.common.sendMessage}</Link>
         </div>
         {pickL(s, 'address').text && (
-          <p className="mt-6 flex items-start gap-2 text-white/75" lang={pickL(s, 'address').lang}>
+          <p className="mt-6 flex items-start lg:pr-[24rem] gap-2 text-white/75" lang={pickL(s, 'address').lang}>
             <Icon name="pin" className="mt-1 h-5 w-5 shrink-0 text-trace-bright" />
             <span className="whitespace-pre-line">{pickL(s, 'address').text}</span>
           </p>

@@ -12,10 +12,10 @@ export function InstructorCard({ instructor, full }: { instructor: Instructor; f
   const photo = mediaUrl(instructor.photo_path);
   const initials = (instructor.name_en || name.text).split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/\.$/.test(w)).slice(0, 2).map((w) => w[0]).join('');
   return (
-    <article className="flex flex-col rounded-lg border border-line bg-white p-5">
+    <article className="card group flex h-full flex-col p-6">
       <div className="flex items-center gap-4">
-        {photo ? <Img src={photo} alt={name.text} wrapperClassName="h-20 w-20 shrink-0 rounded-full ring-2 ring-line" />
-          : <div aria-hidden className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-board font-display text-xl font-semibold text-trace-bright">{initials || '•'}</div>}
+        {photo ? <Img src={photo} alt={name.text} wrapperClassName="h-20 w-20 shrink-0 rounded-full ring-2 ring-line transition-shadow duration-300 group-hover:ring-4 group-hover:ring-trace/40" />
+          : <div aria-hidden className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-board ring-2 ring-line transition-shadow duration-300 group-hover:ring-4 group-hover:ring-trace/40 font-display text-xl font-semibold text-trace-bright">{initials || '•'}</div>}
         <div className="min-w-0">
           <h3 className="text-[1.15rem] font-semibold leading-snug" lang={name.lang}>{name.text}</h3>
           {position.text && <p className="text-[15px] text-ink-muted" lang={position.lang}>{position.text}</p>}

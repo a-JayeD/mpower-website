@@ -3,6 +3,7 @@ import { useI18n } from '@/lib/i18n';
 import { useData } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { listCourses } from '@/services/courses';
+import { Reveal } from '@/components/ui/Reveal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ContactDetails } from '@/components/ContactDetails';
 import { MapEmbed } from '@/components/MapEmbed';
@@ -22,11 +23,11 @@ export default function ContactPage() {
     <>
       <PageHeader title={t.contact.title} intro={t.contact.intro} />
       <div className="container-x grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr]">
-        <div className="space-y-6">
+        <Reveal className="space-y-6">
           <ContactDetails />
           <MapEmbed />
-        </div>
-        <section aria-labelledby="form-title" className="self-start rounded-lg border border-line bg-white p-5 sm:p-8">
+        </Reveal>
+        <section aria-labelledby="form-title" className="self-start rounded-xl border border-line bg-white shadow-card p-5 sm:p-8">
           <h2 id="form-title" className="mb-2 text-[1.5rem] font-semibold">{t.contact.formTitle}</h2>
           {ready && <ContactForm initialSubject={course ? pick(course, 'course_name') : ''} />}
         </section>

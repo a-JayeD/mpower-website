@@ -29,13 +29,13 @@ export function FactsStrip({ courses }: { courses: Course[] | undefined }) {
   facts.push({ icon: 'pin', label: t.facts.where, value: address.text ? address.text : t.facts.whereFallback, lang: address.text ? address.lang : undefined, to: '/contact' });
 
   return (
-    <section aria-label={t.facts.label} className="relative border-b border-line bg-white">
+    <section aria-label={t.facts.label} className="relative z-10 -mt-12">
       <div className="container-x">
-        <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <ul className="rise grid overflow-hidden rounded-xl border border-line bg-white shadow-lift divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {facts.map((f, i) => (
             <li key={f.label} className={i % 2 === 1 ? 'sm:border-l sm:border-line lg:border-l-0' : undefined}>
-              <Link to={f.to} className="group flex h-full items-start gap-3 py-4 sm:px-5 sm:py-5 lg:first:pl-0">
-                <Icon name={f.icon} className="mt-1 h-5 w-5 shrink-0 text-trace-dark" />
+              <Link to={f.to} className="group flex h-full items-start gap-4 px-5 py-4 transition-colors duration-300 hover:bg-trace-soft/50 sm:py-6">
+                <span aria-hidden className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-trace-soft text-trace-dark transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-trace group-hover:text-board"><Icon name={f.icon} /></span>
                 <span>
                   <span className="block text-[14px] text-ink-muted">{f.label}</span>
                   <span className="line-clamp-2 block font-medium text-ink group-hover:text-trace-dark" lang={f.lang} title={f.label === t.facts.where ? address.text : undefined}>

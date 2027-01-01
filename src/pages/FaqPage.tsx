@@ -43,7 +43,7 @@ export default function FaqPage() {
             : shown.length === 0 ? <EmptyBlock>{t.faq.noMatch}</EmptyBlock>
             : <FAQAccordion faqs={shown} headingLevel={2} />}
         </div>
-        <aside className="on-dark self-start rounded-lg bg-board p-6 text-white lg:sticky lg:top-24">
+        <aside className="on-dark tech-grid self-start rounded-xl bg-board shadow-lift p-6 text-white lg:sticky lg:top-24">
           <h2 className="text-[1.25rem] font-semibold text-white">{t.faq.still}</h2>
           <p className="mt-2 text-white/75">{t.faq.stillBody}</p>
           <div className="mt-5 grid gap-2">

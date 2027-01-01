@@ -17,7 +17,7 @@ export function MapEmbed() {
   if (!embed && !link) return null;
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-white">
+    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
       {embed && (show ? (
         <iframe src={embed} title={t.contact.map} className="block aspect-[4/3] w-full border-0 sm:aspect-[16/10]"
           loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
